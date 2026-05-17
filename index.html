@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitHub Dashboard · יוסף</title>
+<meta name="description" content="לוח בקרה פרטי לניהול כל הריפוזיטוריס בגיטהאב - יצירה, עריכה, issues">
+<meta name="theme-color" content="#0d1117">
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;500;600;700;800&family=Heebo:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230d1117'/%3E%3Cpath fill='%23f0b429' d='M50 18C32 18 18 32 18 50c0 14 9 26 22 30 1.6.3 2.2-.7 2.2-1.5v-5.3c-9 2-11-3.9-11-3.9-1.5-3.8-3.6-4.8-3.6-4.8-3-2 .2-2 .2-2 3.3.2 5 3.4 5 3.4 2.9 5 7.6 3.5 9.5 2.7.3-2.1 1.1-3.5 2.1-4.3-7.2-.8-14.7-3.6-14.7-16 0-3.5 1.3-6.4 3.4-8.7-.3-.8-1.5-4.2.3-8.7 0 0 2.8-.9 9 3.3a31 31 0 0116.4 0c6.3-4.2 9-3.3 9-3.3 1.8 4.5.7 7.9.3 8.7 2.1 2.3 3.4 5.2 3.4 8.7 0 12.4-7.5 15.2-14.7 16 1.1 1 2.1 2.9 2.1 5.8v8.6c0 .8.6 1.8 2.2 1.5 13-4.4 22-16.5 22-30.5C82 32 68 18 50 18z'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<!-- Login Screen -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg viewBox="0 0 24 24" width="56" height="56" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.111.82-.261.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+    </div>
+    <h1>GitHub Dashboard</h1>
+    <p class="login-sub">לוח בקרה אישי לניהול כל הריפוזיטוריס</p>
+
+    <form id="loginForm" class="login-form">
+      <label>
+        <span>GitHub Personal Access Token</span>
+        <input type="password" id="patInput" placeholder="ghp_xxxxxxxxxxxx" required autocomplete="off">
+      </label>
+      <button type="submit" class="btn btn-primary">התחבר</button>
+    </form>
+
+    <details class="login-help">
+      <summary>איך משיגים PAT?</summary>
+      <ol>
+        <li>פתח <a href="https://github.com/settings/tokens/new?scopes=repo,workflow,delete_repo,admin:org&description=dashboard" target="_blank">GitHub Tokens</a></li>
+        <li>סמן: <code>repo</code>, <code>workflow</code>, <code>delete_repo</code>, <code>admin:org</code></li>
+        <li>צור והעתק את הטוקן (יוצג פעם אחת!)</li>
+        <li>הדבק כאן — נשמר רק בדפדפן שלך</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<!-- Main App -->
+<div class="app" id="app" style="display:none;">
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.111.82-.261.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+      <div>
+        <strong>Dashboard</strong>
+        <small id="userLogin">...</small>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-view="repos">
+        <svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor"><path d="M2 2.5A2.5 2.5 0 014.5 0h8.75a.75.75 0 01.75.75v12.5a.75.75 0 01-.75.75h-2.5a.75.75 0 010-1.5h1.75v-2h-8a1 1 0 00-.714 1.7.75.75 0 11-1.072 1.05A2.495 2.495 0 012 11.5v-9zm10.5-1V9h-8c-.356 0-.694.074-1 .208V2.5a1 1 0 011-1h8zM5 12.25v3.25a.25.25 0 00.4.2l1.45-1.087a.25.25 0 01.3 0L8.6 15.7a.25.25 0 00.4-.2v-3.25a.25.25 0 00-.25-.25h-3.5a.25.25 0 00-.25.25z"/></svg>
+        ריפוזיטוריס
+      </button>
+      <button class="nav-item" data-view="new">
+        <svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor"><path d="M8 0a.75.75 0 01.75.75v6.5h6.5a.75.75 0 010 1.5h-6.5v6.5a.75.75 0 01-1.5 0v-6.5H.75a.75.75 0 010-1.5h6.5V.75A.75.75 0 018 0z"/></svg>
+        repo חדש
+      </button>
+      <button class="nav-item" data-view="orgs">
+        <svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor"><path d="M1.75 16A1.75 1.75 0 010 14.25V1.75C0 .784.784 0 1.75 0h8.5C11.216 0 12 .784 12 1.75v12.5c0 .085-.006.168-.018.25h2.268a.25.25 0 00.25-.25V8.285a.25.25 0 00-.111-.208l-1.055-.703a.749.749 0 11.832-1.248l1.055.703c.487.325.779.871.779 1.456v5.965A1.75 1.75 0 0114.25 16h-3.5a.762.762 0 01-.082-.004.762.762 0 01-.083.004h-3a.75.75 0 01-.75-.75V13a.25.25 0 00-.25-.25h-1.5a.25.25 0 00-.25.25v2.25a.75.75 0 01-.75.75h-3z"/></svg>
+        ארגונים
+      </button>
+      <button class="nav-item" data-view="issues">
+        <svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor"><path d="M8 9.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/><path d="M8 0a8 8 0 100 16A8 8 0 008 0zM1.5 8a6.5 6.5 0 1113 0 6.5 6.5 0 01-13 0z"/></svg>
+        Issues
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn-sm btn-outline" onclick="logout()">יציאה</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="main-header">
+      <input type="search" id="searchInput" placeholder="חיפוש ריפוזיטוריס..." class="search-input">
+      <button class="btn btn-primary" id="refreshBtn">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M1.705 8.005a.75.75 0 01.834.656 5.5 5.5 0 009.592 2.97l-1.204-1.204a.25.25 0 01.177-.427h3.646a.25.25 0 01.25.25v3.646a.25.25 0 01-.427.177l-1.38-1.38A7.002 7.002 0 011.05 8.84a.75.75 0 01.656-.834zM8 2.5a5.487 5.487 0 00-4.131 1.869l1.204 1.204A.25.25 0 014.896 6H1.25A.25.25 0 011 5.75V2.104a.25.25 0 01.427-.177l1.38 1.38A7.002 7.002 0 0114.95 7.16a.75.75 0 11-1.49.178A5.5 5.5 0 008 2.5z"/></svg>
+        רענן
+      </button>
+    </div>
+
+    <div class="status-bar" id="statusBar"></div>
+
+    <div class="view view-repos active" id="view-repos">
+      <div class="repos-toolbar">
+        <h2>הריפוזיטוריס שלי</h2>
+        <span class="repo-count" id="repoCount"></span>
+      </div>
+      <div class="repos-grid" id="reposGrid">
+        <div class="loading">טוען...</div>
+      </div>
+    </div>
+
+    <div class="view view-new" id="view-new">
+      <h2>יצירת repo חדש</h2>
+      <form id="newRepoForm" class="new-repo-form">
+        <label>
+          <span>שם הריפוזיטורי</span>
+          <input type="text" id="newName" placeholder="my-project" pattern="[a-z0-9-_]+" required>
+        </label>
+        <label>
+          <span>תיאור</span>
+          <input type="text" id="newDesc" placeholder="(לא חובה)">
+        </label>
+        <label>
+          <span>בעלות</span>
+          <select id="newOwner"></select>
+        </label>
+        <div class="form-options">
+          <label class="checkbox">
+            <input type="checkbox" id="newPrivate"> פרטי (private)
+          </label>
+          <label class="checkbox">
+            <input type="checkbox" id="newReadme" checked> צור README
+          </label>
+          <label class="checkbox">
+            <input type="checkbox" id="newPages"> הפעל GitHub Pages
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary">צור repo</button>
+      </form>
+    </div>
+
+    <div class="view view-orgs" id="view-orgs">
+      <h2>ארגונים</h2>
+      <div class="orgs-grid" id="orgsGrid"></div>
+    </div>
+
+    <div class="view view-issues" id="view-issues">
+      <h2>Issues שלי</h2>
+      <div id="issuesList" class="issues-list"></div>
+    </div>
+
+    <div class="view view-repo" id="view-repo">
+      <div class="repo-detail-header">
+        <button class="btn-back" onclick="showView('repos')">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M2.343 13.657A8 8 0 1113.657 2.343 8 8 0 012.343 13.657zM6.03 6.03a.75.75 0 000 1.06L7.97 9.03a.75.75 0 101.06-1.06L7.06 6.03A.75.75 0 006.03 6.03z"/></svg>
+          חזרה
+        </button>
+        <h2 id="repoTitle"></h2>
+        <div class="repo-actions">
+          <a id="repoLink" target="_blank" class="btn btn-sm btn-outline">פתח ב-GitHub</a>
+          <button class="btn btn-sm btn-danger" id="deleteRepoBtn">מחק</button>
+        </div>
+      </div>
+
+      <div class="repo-tabs">
+        <button class="repo-tab active" data-tab="files">קבצים</button>
+        <button class="repo-tab" data-tab="settings">הגדרות</button>
+      </div>
+
+      <div class="repo-tab-content active" data-tab="files">
+        <div class="file-browser">
+          <div class="file-path" id="filePath"></div>
+          <div class="file-list" id="fileList"></div>
+        </div>
+        <div class="file-editor" id="fileEditor" style="display:none;">
+          <div class="editor-header">
+            <span id="editorFilename"></span>
+            <div>
+              <button class="btn btn-sm btn-outline" id="cancelEdit">ביטול</button>
+              <button class="btn btn-sm btn-primary" id="saveFile">שמור</button>
+            </div>
+          </div>
+          <textarea id="editorTextarea" class="editor-textarea"></textarea>
+        </div>
+      </div>
+
+      <div class="repo-tab-content" data-tab="settings">
+        <div class="settings-section">
+          <h3>הגדרות בסיסיות</h3>
+          <p class="muted">תיאור: <span id="repoDescription"></span></p>
+          <p class="muted">ראשי branch: <span id="repoBranch"></span></p>
+          <p class="muted">סוג: <span id="repoVisibility"></span></p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
